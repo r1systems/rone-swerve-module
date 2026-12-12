@@ -1,0 +1,5 @@
+<library path="rone_system">
+  <class name="rone_hardware/SwerveSystem" type="rone_hardware::SwerveSystem" base_class_type="hardware_interface::SystemInterface">
+    <description>RS04/R1 motor driver SocketCAN system, or software-only mock, using the RONE portable core.</description>
+  </class>
+</library>

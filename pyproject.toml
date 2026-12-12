@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=70", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rone-swerve"
+version = "0.1.0"
+description = "RONE swerve module SDK, commissioning tools, and local workbench"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "R1 Systems"}]
+dependencies = []
+classifiers = ["Programming Language :: Python :: 3", "Programming Language :: C", "Operating System :: OS Independent"]
+
+[project.optional-dependencies]
+can = ["python-can>=4.4,<5"]
+dev = ["pytest>=8", "build>=1", "cmake>=3.22", "ninja"]
+
+[project.scripts]
+rone-workbench = "rone_swerve.workbench:main"
+rone = "rone_swerve.cli:main"
+
+[project.urls]
+Repository = "https://github.com/r1systems/rone-swerve-module"
+
+[tool.setuptools]
+package-dir = {"" = "python"}
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["python"]
+
+[tool.setuptools.package-data]
+rone_swerve = ["web/*", "data/*", "schemas/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/python", "tests/workbench"]
+addopts = "-ra"
+

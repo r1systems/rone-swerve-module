@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>rone_hardware</name><version>0.1.0</version>
+  <description>RONE native ros2_control hardware and chassis controller using the portable core.</description>
+  <maintainer email="noreply@github.com">R1 Systems</maintainer><license>MIT</license>
+  <url type="bugtracker">https://github.com/r1systems/rone-swerve-module/issues</url>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>hardware_interface</depend><depend>controller_interface</depend><depend>pluginlib</depend>
+  <depend>rclcpp</depend><depend>rclcpp_lifecycle</depend><depend>realtime_tools</depend>
+  <depend>geometry_msgs</depend><depend>rcl_interfaces</depend>
+  <test_depend>ament_cmake_gtest</test_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "name": "RONE vehicle",
+  "can": {
+    "backend": "simulator",
+    "channel": "can0",
+    "bitrate": 1000000
+  },
+  "limits": {
+    "max_speed_mps": 0.5,
+    "max_acceleration_mps2": 1.0,
+    "max_yaw_rate_rad_s": 1.0,
+    "max_steering_rate_rad_s": 1.0,
+    "command_timeout_s": 0.5,
+    "feedback_timeout_s": 0.5
+  },
+  "modules": [
+    {
+      "name": "front_left",
+      "x_m": 0.35,
+      "y_m": 0.3,
+      "wheel_radius_m": 0.2032,
+      "drive_gear_ratio": 10.0,
+      "steering": {
+        "node_id": 1,
+        "serial": null,
+        "direction": 1,
+        "zero_offset_rad": 0.0,
+        "min_angle_rad": -3.141592653589793,
+        "max_angle_rad": 3.141592653589793,
+        "experimental_extended_range": false,
+        "current_limit_a": null,
+        "speed_limit_rad_s": null,
+        "configured": false,
+        "reference_confirmed": false
+      },
+      "drive": {
+        "node_id": 0,
+        "serial": null,
+        "direction": 1,
+        "model": "R1 motor driver",
+        "axis": 1,
+        "firmware": "",
+        "watchdog_verified": false,
+        "calibrated": false
+      },
+      "encoder": {
+        "ppr": 1024,
+        "quadrature": 4,
+        "index_present": null,
+        "spec_confirmed": false
+      },
+      "motor": {
+        "model": "R1 motor",
+        "pole_pairs": null,
+        "torque_constant_nm_a": null,
+        "calibration_current_a": null,
+        "resistance_calib_max_voltage": null,
+        "current_limit_a": null,
+        "voltage_v": 48
+      }
+    },
+    {
+      "name": "front_right",
+      "x_m": 0.35,
+      "y_m": -0.3,
+      "wheel_radius_m": 0.2032,
+      "drive_gear_ratio": 10.0,
+      "steering": {
+        "node_id": 2,
+        "serial": null,
+        "direction": 1,
+        "zero_offset_rad": 0.0,
+        "min_angle_rad": -3.141592653589793,
+        "max_angle_rad": 3.141592653589793,
+        "experimental_extended_range": false,
+        "current_limit_a": null,
+        "speed_limit_rad_s": null,
+        "configured": false,
+        "reference_confirmed": false
+      },
+      "drive": {
+        "node_id": 1,
+        "serial": null,
+        "direction": 1,
+        "model": "R1 motor driver",
+        "axis": 1,
+        "firmware": "",
+        "watchdog_verified": false,
+        "calibrated": false
+      },
+      "encoder": {
+        "ppr": 1024,
+        "quadrature": 4,
+        "index_present": null,
+        "spec_confirmed": false
+      },
+      "motor": {
+        "model": "R1 motor",
+        "pole_pairs": null,
+        "torque_constant_nm_a": null,
+        "calibration_current_a": null,
+        "resistance_calib_max_voltage": null,
+        "current_limit_a": null,
+        "voltage_v": 48
+      }
+    },
+    {
+      "name": "rear_left",
+      "x_m": -0.35,
+      "y_m": 0.3,
+      "wheel_radius_m": 0.2032,
+      "drive_gear_ratio": 10.0,
+      "steering": {
+        "node_id": 3,
+        "serial": null,
+        "direction": 1,
+        "zero_offset_rad": 0.0,
+        "min_angle_rad": -3.141592653589793,
+        "max_angle_rad": 3.141592653589793,
+        "experimental_extended_range": false,
+        "current_limit_a": null,
+        "speed_limit_rad_s": null,
+        "configured": false,
+        "reference_confirmed": false
+      },
+      "drive": {
+        "node_id": 2,
+        "serial": null,
+        "direction": 1,
+        "model": "R1 motor driver",
+        "axis": 1,
+        "firmware": "",
+        "watchdog_verified": false,
+        "calibrated": false
+      },
+      "encoder": {
+        "ppr": 1024,
+        "quadrature": 4,
+        "index_present": null,
+        "spec_confirmed": false
+      },
+      "motor": {
+        "model": "R1 motor",
+        "pole_pairs": null,
+        "torque_constant_nm_a": null,
+        "calibration_current_a": null,
+        "resistance_calib_max_voltage": null,
+        "current_limit_a": null,
+        "voltage_v": 48
+      }
+    },
+    {
+      "name": "rear_right",
+      "x_m": -0.35,
+      "y_m": -0.3,
+      "wheel_radius_m": 0.2032,
+      "drive_gear_ratio": 10.0,
+      "steering": {
+        "node_id": 4,
+        "serial": null,
+        "direction": 1,
+        "zero_offset_rad": 0.0,
+        "min_angle_rad": -3.141592653589793,
+        "max_angle_rad": 3.141592653589793,
+        "experimental_extended_range": false,
+        "current_limit_a": null,
+        "speed_limit_rad_s": null,
+        "configured": false,
+        "reference_confirmed": false
+      },
+      "drive": {
+        "node_id": 3,
+        "serial": null,
+        "direction": 1,
+        "model": "R1 motor driver",
+        "axis": 1,
+        "firmware": "",
+        "watchdog_verified": false,
+        "calibrated": false
+      },
+      "encoder": {
+        "ppr": 1024,
+        "quadrature": 4,
+        "index_present": null,
+        "spec_confirmed": false
+      },
+      "motor": {
+        "model": "R1 motor",
+        "pole_pairs": null,
+        "torque_constant_nm_a": null,
+        "calibration_current_a": null,
+        "resistance_calib_max_voltage": null,
+        "current_limit_a": null,
+        "voltage_v": 48
+      }
+    }
+  ]
+}

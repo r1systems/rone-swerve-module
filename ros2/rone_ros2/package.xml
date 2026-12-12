@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>rone_ros2</name><version>0.1.0</version>
+  <description>RONE swerve gateway, measured wheel odometry, description and Nav2 integration.</description>
+  <maintainer email="noreply@github.com">R1 Systems</maintainer><license>MIT</license>
+  <url type="bugtracker">https://github.com/r1systems/rone-swerve-module/issues</url>
+  <buildtool_depend>ament_python</buildtool_depend>
+  <exec_depend>rclpy</exec_depend><exec_depend>sensor_msgs</exec_depend><exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend><exec_depend>diagnostic_msgs</exec_depend><exec_depend>std_srvs</exec_depend>
+  <exec_depend>control_msgs</exec_depend><exec_depend>tf2_ros</exec_depend><exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>rcl_interfaces</exec_depend>
+  <exec_depend>launch</exec_depend><exec_depend>launch_ros</exec_depend><exec_depend>ament_index_python</exec_depend>
+  <exec_depend>controller_manager</exec_depend><exec_depend>joint_state_broadcaster</exec_depend>
+  <exec_depend>rone_hardware</exec_depend><exec_depend>nav2_bringup</exec_depend><exec_depend>python3-yaml</exec_depend>
+  <test_depend>python3-pytest</test_depend><test_depend>launch_testing_ros</test_depend>
+  <test_depend>launch_testing</test_depend><test_depend>tf2_msgs</test_depend><test_depend>controller_manager_msgs</test_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

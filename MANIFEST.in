@@ -1,0 +1,10 @@
+include LICENSE README.md THIRD_PARTY_NOTICES.md CMakeLists.txt
+recursive-include core *.c *.h *.hpp *.cpp *.txt *.in
+recursive-include python/rone_swerve/web *
+recursive-include docs *.md
+recursive-include examples *.json *.py
+recursive-include tests *.py *.json
+recursive-include ros2 *.py *.xml *.yaml *.json *.cfg *.txt *.md *.cpp *.hpp *.h
+include ros2/rone_ros2/resource/rone_ros2
+recursive-include scripts *.py
+recursive-include packaging *.ps1 *.txt

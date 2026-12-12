@@ -1,0 +1,5 @@
+<library path="rone_controller">
+  <class name="rone_hardware/SwerveController" type="rone_hardware::SwerveController" base_class_type="controller_interface::ControllerInterface">
+    <description>Bounded swerve chassis command controller using rone_solve.</description>
+  </class>
+</library>

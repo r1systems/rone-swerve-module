@@ -117,7 +117,7 @@ class Config:
                 raise ConfigError(f'Missing {key}')
         if not isinstance(d['name'], str) or not d['name'].strip():
             raise ConfigError('name must be a nonempty string')
-        if not isinstance(d['can'],dict) or d['can'].get('backend') not in ('simulator', 'socketcan', 'waveshare', 'python-can', 'callback'):
+        if not isinstance(d['can'],dict) or d['can'].get('backend') not in ('simulator', 'socketcan', 'python-can', 'callback'):
             raise ConfigError('Unknown CAN backend')
         _integer(d['can'].get('bitrate'), 'can.bitrate', 10000, 1000000)
         if not isinstance(d['limits'],dict): raise ConfigError('limits must be an object')

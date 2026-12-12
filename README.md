@@ -20,13 +20,17 @@ rone-workbench
 
 The workbench opens on localhost, uses simulation by default, and works offline. Start with a single module or a standard four-module vehicle, complete the setup steps, then use manual controls, keyboard, or an Xbox controller. See [the setup guide](docs/setup.md) and [integration guide](docs/integration.md).
 
-New configurations default to **1 Mbps classical CAN**. Imported profiles retain their configured rate.
+New configurations default to **1 Mbps classical CAN**. Imported profiles retain their configured rate. Profiles using a retired adapter open in simulation in the workbench. Choose a supported backend in Settings before reconnecting.
+
+### R1 motor driver USB setup
+
+[Program the four corner IDs](docs/setup.md#r1-motor-driver-corner-presets) in Step 02 of the workbench. Try the simulated driver first. For physical setup, use the dedicated USB serial programming cable with CAN disconnected. Review the proposed changes and verify them by readback. The supported driver rates are 100, 250 and 500 kbit/s. Match the CAN bus and workbench settings before use. Physical validation is pending.
 
 ## Software included
 
 - Bounded swerve kinematics in a portable C library, with C++ wrapper and Python binding.
 - CAN codecs, transport hooks, feedback and embedded control lifecycle.
-- Waveshare, SocketCAN, python-can and simulation transports.
+- SocketCAN, python-can and simulation transports.
 - Module discovery, editable IDs, RobStride zero/limits and R1 motor driver telemetry and external setup confirmation.
 - One versioned JSON configuration with ROS and embedded C exports.
 - Local visual workbench with module/vehicle setup, individual controls, chassis controls, keyboard/gamepad input and live feedback.

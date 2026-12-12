@@ -103,3 +103,56 @@ def test_discovery_response_lists_selectable_devices(server):
     assert len(found) == 8
     assert {item['protocol'] for item in found} == {'rs04', 'r1_driver'}
     assert all(item['serial'] for item in found if item['protocol'] == 'rs04')
+
+
+def test_usb_setup_round_trip(server):
+    def post(route, **values):
+        with request(server, '/api/usb-' + route, values) as response:
+            return json.load(response)
+
+    app, _ = server
+    initial = app.config.to_dict()
+    port, = post('ports')['ports']
+    for offset in (3, 1, 2, 0):
+        review = post('preview', port=port, offset=offset)
+        assert review['proposed']['can_send_id'] == 0x1801E001 + 3 * offset
+        assert review['proposed']['can_receive_id'] == 0x1801E600 + offset
+        assert review['proposed']['can_bitrate'] == 500000
+        with pytest.raises(urllib.error.HTTPError):
+            post('save', ticket=review['ticket'])
+        assert post('save', ticket=review['ticket'], confirm=True) == dict(verified=True, simulated=True)
+        with pytest.raises(urllib.error.HTTPError):
+            post('save', ticket=review['ticket'], confirm=True)
+        assert post('preview', port=port, offset=offset)['ticket'] is None
+    assert app.config.to_dict() == initial
+
+
+def test_usb_rejects_invalid_targets_and_stale_reviews(server):
+    app, _ = server
+    port, = app.action('usb-ports', {})['ports']
+    for invalid in [dict(offset=63), dict(offset=True), dict(bitrate=1000000), dict(port='/tmp/fake')]:
+        with pytest.raises(ValueError):
+            app.action('usb-preview', {**dict(offset=1, port=port), **invalid})
+    review = app.action('usb-preview', dict(port=port, offset=1, bitrate=250000))
+    app.usb.simulated.maximum_speed_rpm += 1
+    with pytest.raises(RuntimeError, match='changed'):
+        app.action('usb-save', dict(ticket=review['ticket'], confirm=True))
+    assert app.usb.simulated.can_bitrate == 500000
+    app.action('connect', {})
+    with pytest.raises(ValueError, match='Disconnect'):
+        app.action('usb-preview', dict(port=port, offset=2))
+
+
+def test_retired_adapter_reopens_in_simulation(tmp_path, monkeypatch):
+    from rone_swerve import Config
+    monkeypatch.setattr(Path, 'home', lambda: tmp_path)
+    path = tmp_path / 'old.json'
+    config = Config.default_vehicle().to_dict()
+    config['can'].update(backend='retired', bitrate=250000)
+    path.write_text(json.dumps(config))
+    app = Workbench(path)
+    try:
+        assert app.config['can'] == dict(backend='simulator', channel='can0', bitrate=250000)
+        assert json.loads(path.read_text()) == config
+    finally:
+        app.close()

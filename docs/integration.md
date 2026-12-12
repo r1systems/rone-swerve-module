@@ -66,7 +66,6 @@ Edit `config['can']` before constructing a system. The workbench, standalone con
 
 * **Simulator:** `{"backend":"simulator","channel":"can0","bitrate":1000000}`. Simulation does not earn hardware calibration flags.
 * **SocketCAN:** `{"backend":"socketcan","channel":"can0","bitrate":1000000}`. Configure the Linux interface bitrate before starting; the SDK does not invoke `sudo` or change network settings. SDK and native ROS ownership coordinate through `/tmp/rone-swerve-can0.lock`.
-* **Waveshare:** `{"backend":"waveshare","channel":0,"bitrate":1000000,"dll_path":"C:/path/ControlCANFD.dll"}`. Requires the matching vendor driver, native SDK and process architecture. R1 motor driver and RS04 use extended classical CAN frames. Adapter/OS compatibility must be checked for the exact shipped SKU.
 * **Other adapters:** install `python -m pip install -e '.[can]'`, then use `{"backend":"python-can","interface":"pcan","channel":"PCAN_USBBUS1","bitrate":1000000}` with the selected manufacturer's driver. This is an extension point, not a qualification claim for every python-can backend.
 
 For an application-owned driver:

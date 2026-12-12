@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
 authors = [{name = "R1 Systems"}]
-dependencies = []
+dependencies = ["pyserial>=3.5,<4"]
 classifiers = ["Programming Language :: Python :: 3", "Programming Language :: C", "Operating System :: OS Independent"]
 
 [project.optional-dependencies]

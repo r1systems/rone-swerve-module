@@ -107,24 +107,6 @@ class PythonCANTransport:
                      is_remote_frame=message.is_remote_frame)
 
 
-class WaveshareTransport:
-    def __init__(self, dll_path=None, channel=0, bitrate=1000000, device_index=0, **kwargs):
-        self.options = dict(library_path=dll_path, channel_index=int(channel) if str(channel).isdigit() else 0,
-                            arbitration_bitrate=bitrate, device_index=device_index)
-        self.backend = None
-    def open(self):
-        from ._waveshare import WaveshareBackend
-        self.backend = WaveshareBackend(**self.options)
-    def close(self):
-        if self.backend: self.backend.close()
-        self.backend = None
-    def send(self, frame):
-        if self.backend is None: raise TransportError('Waveshare is disconnected')
-        self.backend.send(frame)
-    def recv(self, timeout=0):
-        return self.backend.recv(timeout) if self.backend else None
-
-
 def make_transport(config):
     c = dict(config['can'])
     backend = c.pop('backend')
@@ -132,6 +114,5 @@ def make_transport(config):
         from .simulator import SimulatorTransport
         return SimulatorTransport(config)
     if backend == 'socketcan': return SocketCANTransport(**c)
-    if backend == 'waveshare': return WaveshareTransport(**c)
     if backend == 'python-can': return PythonCANTransport(**c)
     raise TransportError('Pass an application-owned CallbackTransport explicitly')

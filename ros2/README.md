@@ -6,7 +6,7 @@ Choose exactly one command owner for a CAN bus:
 
 | Launch mode | Communication | Command path |
 | --- | --- | --- |
-| `gateway` | SDK simulator, Waveshare, SocketCAN, python-can/future adapters | ROS → Python SDK → shared native solver → CAN |
+| `gateway` | SDK simulator, SocketCAN, python-can/future adapters | ROS → Python SDK → shared native solver → CAN |
 | `native` | Linux SocketCAN or software mock | ROS → `SwerveController` → `SwerveSystem` → shared native core → CAN |
 
 Both modes use the same canonical JSON, joint names and separate ROS odometry component. They never run together in one bringup. SocketCAN implementations share `/tmp/rone-swerve-<channel>.lock`; close the workbench/other owner before switching. A third-party CAN tool can still access the bus and must not independently command the same motors.

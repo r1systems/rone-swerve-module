@@ -18,7 +18,8 @@ from importlib.resources import files
 from pathlib import Path
 from urllib.parse import urlparse
 
-from . import Config, SwerveSystem
+from . import Config, SwerveSystem, ConfigError
+from .usb import DriverSetup
 
 
 class Workbench:
@@ -27,7 +28,23 @@ class Workbench:
         self.directory.mkdir(exist_ok=True)
         self.config_path = config_path or self.directory / "vehicle.json"
         self.preferences_path = self.directory / "preferences.json"
-        self.config = Config.load(self.config_path) if self.config_path.exists() else Config.default_vehicle()
+        self.usb = DriverSetup()
+        self.config = Config.default_vehicle()
+        if self.config_path.exists():
+            try:
+                self.config = Config.load(self.config_path)
+            except ConfigError as exc:
+                if str(exc) != "Unknown CAN backend":
+                    raise
+                # Keep geometry and bitrate when opening a retired adapter profile.
+                data = json.loads(self.config_path.read_text("utf-8"))
+                if not isinstance(data.get("can"), dict):
+                    raise
+                data["can"] = dict(backend="simulator", channel="can0",
+                                   bitrate=data["can"]["bitrate"])
+                for module in data["modules"]:
+                    module["drive"].update(calibrated=False, watchdog_verified=False)
+                self.config = Config.from_dict(data)
         self.system = SwerveSystem(self.config)
         self.token = secrets.token_urlsafe(32)
         self.lock = threading.RLock()
@@ -95,6 +112,7 @@ class Workbench:
         config = self.config.updated(data)
         with self.lock:
             self.system.disconnect()
+            self.usb.cancel()
             config.save(self.config_path)
             self.config = config
             self.system = SwerveSystem(config)
@@ -148,7 +166,21 @@ class Workbench:
         if route == "commission":
             return self.commission(body["action"], body["module"], body.get("params", {}))
         with self.lock:
+            if route in {"usb-ports", "usb-preview", "usb-save"}:
+                if self.system.connected or self.system.running:
+                    raise ValueError("Disconnect CAN before programming a driver.")
+                simulation = self.config["can"]["backend"] == "simulator"
+                if route == "usb-ports":
+                    return {"ports": self.usb.ports(simulation)}
+                if route == "usb-preview":
+                    return self.usb.preview(simulation, body["port"], body["offset"], body.get("bitrate"))
+                if body.get("confirm") is not True:
+                    raise ValueError("Confirm the reviewed driver settings before writing.")
+                result = self.usb.save(simulation, body.get("ticket"))
+                self.event("Simulated USB settings verified" if simulation else "USB driver settings read back")
+                return result
             if route == "connect":
+                self.usb.cancel()
                 self.system.connect()
                 self.event(f"Connected using {self.config.to_dict()['can']['backend']}")
             elif route == "disconnect":

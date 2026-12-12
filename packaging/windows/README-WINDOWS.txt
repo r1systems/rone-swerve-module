@@ -18,7 +18,7 @@ Startup and server errors are shown in the console.
 
 Includes the native C core, web assets, python-can, serial and gs_usb Python
 integrations. Real CAN hardware still requires the adapter manufacturer's
-Windows driver/runtime. For Waveshare, select its ControlCANFD.dll in Settings.
+Windows driver/runtime.
 gs_usb requires a compatible libusb installation; vendor-specific python-can
 interfaces require their vendor libraries. Those drivers are not bundled.
 

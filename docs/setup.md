@@ -32,7 +32,7 @@ Use the inline prerequisite messages to resolve missing values or ordering. Ther
 
 ## R1 motor driver corner presets
 
-The workbench sets the profile offset only. Use the R1 motor driver USB configurator to write the controller. Avoid legacy Driver roles, which can overlap RONE IDs. See the [firmware evidence](../core/README.md#r1-motor-driver-addressing).
+Use **Setup & calibration → Step 02 → R1 motor driver · USB setup**. The corner selector supplies both the CAN address preview and the USB write settings. See the [firmware evidence](../core/README.md#r1-motor-driver-addressing).
 
 | USB role | RONE offset | Command RX | Speed TX (base) | Status TX | Position TX |
 | --- | --- | --- | --- | --- | --- |
@@ -41,7 +41,12 @@ The workbench sets the profile offset only. Use the R1 motor driver USB configur
 | RONE rear left | 2 | `0x1801E602` | `0x1801E007` | `0x1801E008` | `0x1801E009` |
 | RONE rear right | 3 | `0x1801E603` | `0x1801E00A` | `0x1801E00B` | `0x1801E00C` |
 
-With one controller isolated at a time, read its complete configuration in the R1 motor driver USB configurator. Choose the RONE role and click **Apply CAN role preset**. Check the CAN control mode, extended frames and bitrate. Review the full configuration before saving over USB. Power-cycle, read back RX and TX base and verify all three feedback frames on the isolated bus before combining modules. The configurator supports 100, 250 and 500 kbit/s. Match RONE, the adapter and steering controllers to the actual bus rate. RONE defaults to 1 Mbps.
+1. Try the workflow with the simulator first. It uses a virtual driver only. For a physical driver, choose SocketCAN or python-can in Settings and save the connection. Leave CAN disconnected and stop both motors. Attach one isolated R1 motor driver with its dedicated USB serial programming cable.
+2. Choose a corner or enter a custom offset. Open **USB setup**, click **Refresh ports** and select the cable. The programmer detects 115200 or 38400 baud. This preview limits physical writes to the 1 kW driver protocol (code 101).
+3. Keep the current CAN bitrate or choose 100, 250 or 500 kbit/s. RONE defaults to 1 Mbps. Match the workbench, adapter and steering controllers to the actual rate before connecting CAN.
+4. Click **Read & review**. Check the current configuration, changes and target IDs. The preset selects CAN control and extended frames. Motor tuning and calibration settings are preserved. If settings already match, no write is needed.
+5. Leave the same driver attached. **Write and verify** rechecks the configuration, writes the complete settings packet and reads it back. A review expires after two minutes. After an error, read again before deciding whether to retry.
+6. Power-cycle, read again and verify all three feedback frames on the isolated bus before combining modules. Save the matching RONE profile separately in the next step. USB readback does not certify the motor calibration or watchdog.
 
 ## Steering range and reboot behaviour
 

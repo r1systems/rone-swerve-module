@@ -43,7 +43,7 @@ def robot_description(config, native_backend=None):
         ET.SubElement(joint, "axis", xyz="0 1 0")
     if native_backend is not None:
         if native_backend not in ("mock", "socketcan"):
-            raise ValueError("Native hardware supports mock/socketcan; Waveshare uses the gateway")
+            raise ValueError("Native hardware supports mock/socketcan; use the gateway for other CAN interfaces")
         system = ET.SubElement(robot, "ros2_control", name="rone_system", type="system")
         hardware = ET.SubElement(system, "hardware")
         ET.SubElement(hardware, "plugin").text = "rone_hardware/SwerveSystem"

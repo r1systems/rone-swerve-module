@@ -20,7 +20,7 @@ Motor encoder convention remains provisional: R1 motor, nominal 16-inch tire, 10
 
 Top-level keys: `schema_version` (1), `name`, `can`, `limits`, `modules`.
 
-`can`: `backend` (simulator/socketcan/waveshare/python-can), `channel` (can0), `bitrate` (1000000), optional `dll_path`, `interface` for python-can.
+`can`: `backend` (simulator/socketcan/python-can), `channel` (can0), `bitrate` (1000000), `interface` for python-can.
 
 `limits`: `max_speed_mps`, `max_acceleration_mps2`, `max_yaw_rate_rad_s`, `max_steering_rate_rad_s`, `command_timeout_s`, `feedback_timeout_s`.
 

@@ -51,6 +51,8 @@ function refillSelect(id,modules) {
   if(modules.some(m=>m.name===old))el.value=old;
 }
 function fillConfig() {
+  $('usb-port').replaceChildren(new Option('Refresh ports first', ''));
+  $('usb-rate').value = '';
   if(!config)return;
   ['control-module','trend-module','setup-module','calibration-module'].forEach(id=>refillSelect(id,config.modules));
   if(!config.modules.some(m=>m.name===selectedModule))selectedModule=config.modules[0].name;
@@ -61,7 +63,7 @@ function fillConfig() {
   $('track-width').value=Math.max(...config.modules.map(m=>m.y_m))-Math.min(...config.modules.map(m=>m.y_m));
   $('wheelbase').disabled=$('track-width').disabled=config.modules.length===1;
   $('backend').value=config.can.backend; $('channel').value=config.can.channel??'can0';$('bitrate').value=config.can.bitrate;
-  $('dll-path').value=config.can.dll_path||'';$('can-interface').value=config.can.interface||'';
+  $('can-interface').value=config.can.interface||'';
   $('limit-speed').value=config.limits.max_speed_mps;$('limit-accel').value=config.limits.max_acceleration_mps2;
   $('limit-yaw').value=config.limits.max_yaw_rate_rad_s;$('limit-steer').value=config.limits.max_steering_rate_rad_s;
   $('config-editor').value=JSON.stringify(config,null,2);
@@ -106,6 +108,8 @@ async function poll(){
 }
 function render(){
   if(!config)return;
+  if (state.connected && usbTicket) resetUsbReview();
+  renderUsb();
   const modules=state.modules||[], connected=!!state.connected, running=!!state.running;
   if(!running && state.fault)sessionActive=false;
   $('backend-badge').textContent=(config.can.backend==='simulator'?'SIMULATION':config.can.backend).toUpperCase();
@@ -180,7 +184,77 @@ $('start').onclick=()=>state.preferences?.suppress_motion_notice?start():$('moti
 $('cancel-start').onclick=()=>$('motion-dialog').close();$('start-once').onclick=()=>start();$('start-remember').onclick=()=>start(true);
 $('save-geometry').onclick=async()=>{const next=structuredClone(config);next.name=$('setup-name').value;const length=number('wheelbase'),width=number('track-width');for(const m of next.modules){m.wheel_radius_m=number('wheel-diameter')/2;if(next.modules.length===4){m.x_m=(m.name.startsWith('front')?1:-1)*length/2;m.y_m=(m.name.endsWith('left')?1:-1)*width/2;}}if(await saveConfig(next))setStep(1);};
 $('discover').onclick=async()=>{ $('discover').disabled=true; $('discovery-result').textContent='Discovering controllers…';try {const result=await perform('discover');if(result){$('discovery-result').textContent=result.devices.length+' controllers found. Select the pair for '+pretty(selectedModule)+'.';for(const [id,protocol] of [['source-steering','rs04'],['source-drive','r1_driver']]){$(id).replaceChildren(new Option('Select controller', ''), ...result.devices.filter(d=>d.protocol===protocol).map(d=>{const option=document.createElement('option');option.value=JSON.stringify(d);option.textContent=d.serial ? 'Node '+d.node_id+' · '+d.serial : 'R1 motor driver offset '+d.node_id;return option;}));}}}finally{$('discover').disabled=false;}};
+let usbTicket = null, usbBusy = false, usbRevision = 0;
+function resetUsbReview() {
+  usbRevision++;
+  usbTicket = null;
+  $('usb-result').textContent = 'Read the driver to review settings for this corner.';
+  $('usb-settings').hidden = true;
+  $('usb-save').disabled = true;
+}
+function renderUsb() {
+  const simulated = config.can.backend === 'simulator';
+  const blocked = usbBusy || state.connected || state.running;
+  $('usb-mode').textContent = state.connected ? 'Disconnect CAN using the top bar before USB setup.' :
+    simulated ? 'Simulation only. Select a hardware backend in Settings for a physical programming cable.' :
+    'Physical USB programming. Isolate one driver, stop both motors and connect the serial programming cable.';
+  $('usb-refresh').disabled = blocked;
+  $('usb-read').disabled = blocked || !$('usb-port').value;
+  $('usb-save').disabled = blocked || !usbTicket;
+  $('usb-save').textContent = simulated ? 'Simulate write and verify' : 'Write and verify';
+  $('usb-port').disabled = $('usb-rate').disabled = usbBusy;
+}
+async function usbRequest(task) {
+  if (usbBusy) return;
+  usbBusy = true;
+  const ticket = usbTicket;
+  resetUsbReview();
+  const revision = usbRevision;
+  const result = $('usb-result');
+  result.textContent = 'Working…';
+  renderUsb();
+  try {
+    if (task === 'ports') {
+      const {ports} = await api('usb-ports');
+      $('usb-port').replaceChildren(new Option(ports.length ? 'Select a port' : 'No ports detected', ''),
+        ...ports.map(port => new Option(port, port)));
+      if (ports.length === 1) $('usb-port').value = ports[0];
+      result.textContent = 'Choose the programming port, then read the driver.';
+    } else if (task === 'preview') {
+      const data = await api('usb-preview', {port: $('usb-port').value, offset: number('drive-id'),
+        bitrate: number('usb-rate')});
+      if (revision !== usbRevision) return;
+      usbTicket = data.ticket;
+      const lines = [data.driver + ' · ' + $('usb-port').value, $('drive-addresses').textContent];
+      for (const [key, before, after] of data.changes) {
+        const format = v => key.endsWith('_id') ? '0x' + v.toString(16).toUpperCase() : v;
+        lines.push(pretty(key) + '  ' + format(before) + ' → ' + format(after));
+      }
+      if (!data.changes.length) lines.push('Settings match. No write needed.');
+      if (data.proposed.can_bitrate !== config.can.bitrate)
+        lines.push('Bitrate mismatch. Set the workbench and other devices to ' + data.proposed.can_bitrate / 1000 + ' kbit/s before connecting CAN.');
+      result.textContent = lines.join('\n');
+      $('usb-config').textContent = JSON.stringify(data.current, null, 2);
+      $('usb-settings').hidden = false;
+    } else {
+      const response = await api('usb-save', {ticket, confirm: true});
+      result.textContent = response.simulated ? 'Simulated write verified. No physical driver was accessed.' :
+        'Readback matched. Power-cycle and read again to confirm persistence before connecting CAN.';
+    }
+  } catch (error) {
+    result.textContent = (task === 'save' ? 'Write unverified. Read again. ' : '') + error.message;
+  } finally {
+    usbBusy = false;
+    renderUsb();
+  }
+}
+$('usb-refresh').onclick = () => usbRequest('ports');
+$('usb-read').onclick = () => usbRequest('preview');
+$('usb-save').onclick = () => usbRequest('save');
+$('usb-rate').onchange = $('usb-port').onchange = resetUsbReview;
+
 function updateDriveAddresses() {
+  resetUsbReview();
   const offset = number('drive-id');
   const valid = Number.isInteger(offset) && offset >= 0 && offset <= 62;
   $('drive-corner').value = valid && offset < 4 ? String(offset) : '';
@@ -218,7 +292,7 @@ $('control-module').onchange=()=>{neutral();seedModuleAngle();updateModuleRange(
 $('steering-range').onchange=updateRangeExplanation;
 for(const id of ['vx','vy','wz','module-angle','module-speed'])$(id).oninput=updateOutputs;
 $('input-source').onchange=()=>{neutral();gamepadSeen=false;const source=$('input-source').value;$('sliders').hidden=source!=='sliders';$('input-help').textContent=source==='keyboard'?'Hold W/S to drive, A/D to strafe, Q/E to rotate. Space stops.':source==='gamepad'?'Left stick: forward / sideways. Right stick: rotation. B: stop. Press a controller button to connect.':'Commands ramp through the configured limits.';};
-$('save-connection').onclick=()=>{const next=structuredClone(config);next.can={...next.can,backend:$('backend').value,channel:$('channel').value,bitrate:number('bitrate'),dll_path:$('dll-path').value,interface:$('can-interface').value};saveConfig(next);};
+$('save-connection').onclick=()=>{const next=structuredClone(config);next.can={...next.can,backend:$('backend').value,channel:$('channel').value,bitrate:number('bitrate'),interface:$('can-interface').value};saveConfig(next);};
 $('save-limits').onclick=()=>{const next=structuredClone(config);Object.assign(next.limits,{max_speed_mps:number('limit-speed'),max_acceleration_mps2:number('limit-accel'),max_yaw_rate_rad_s:number('limit-yaw'),max_steering_rate_rad_s:number('limit-steer')});saveConfig(next,state.connected);};
 $('save-config').onclick=()=>{try{saveConfig(JSON.parse($('config-editor').value));}catch(error){showError(error.message);}};
 $('reset-notice').onclick=()=>perform('preferences',{suppress_motion_notice:false},'Motion notice enabled');
